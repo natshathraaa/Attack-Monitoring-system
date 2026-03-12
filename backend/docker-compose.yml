@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Falco - eBPF-based runtime security and threat detection
+  # Monitors kernel-level events and detects suspicious behavior
+  falco:
+    image: falcosecurity/falco:latest
+    container_name: attacklens-falco
+    privileged: true
+    cap_add:
+      - SYS_PTRACE
+      - SYS_RESOURCE
+      - SYS_ADMIN
+      - NET_ADMIN
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock:ro
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /etc:/host/etc:ro
+    ports:
+      - "5555:5555"  # gRPC port for Python client connection
+    environment:
+      - FALCO_K8S_AUDIT_ENDPOINT=http://localhost:8765
+    command:
+      - falco
+      - --cri
+      - /run/containerd/containerd.sock
+      - --cri
+      - /run/cri-containerd/containerd.sock
+      - -o
+      - grpc_output.enabled=true
+      - -o
+      - grpc_output.listen_port=5555
+    restart: unless-stopped
+    networks:
+      - attack-lens
+
+  # ZAP - Web Application Security Scanner
+  # For legacy integration (optional, can be removed if focus is purely eBPF)
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    container_name: attacklens-zap
+    ports:
+      - "8091:8090"
+    command:
+      [
+        "zap.sh",
+        "-daemon",
+        "-host",
+        "0.0.0.0",
+        "-port",
+        "8090",
+        "-config",
+        "api.disablekey=true",
+      ]
+    restart: unless-stopped
+    networks:
+      - attack-lens
+
+networks:
+  attack-lens:
+    driver: bridge
