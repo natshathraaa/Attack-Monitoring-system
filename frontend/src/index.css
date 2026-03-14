@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cyber-bg: #060b18;
+  --color-cyber-sidebar: #0a0f1c;
+  --color-cyber-card: #0d1326;
+  --color-cyber-border: #1a2340;
+  --color-neon-blue: #00d4ff;
+  --color-neon-purple: #a855f7;
+  --color-neon-green: #00ff88;
+  --color-neon-red: #ff3366;
+  --color-neon-orange: #ff8c00;
+  --color-neon-yellow: #ffd600;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #1a2340 transparent;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, #060b18 0%, #0d1326 50%, #060b18 100%);
+  min-height: 100vh;
+  margin: 0;
+}
+
+.glass-card {
+  background: rgba(13, 19, 38, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(26, 35, 64, 0.6);
+}
+
+.glow-blue { box-shadow: 0 0 20px rgba(0, 212, 255, 0.15); }
+.glow-red { box-shadow: 0 0 20px rgba(255, 51, 102, 0.15); }
+.glow-orange { box-shadow: 0 0 20px rgba(255, 140, 0, 0.15); }
+.glow-green { box-shadow: 0 0 20px rgba(0, 255, 136, 0.15); }
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
